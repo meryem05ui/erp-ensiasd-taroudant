@@ -1,0 +1,32 @@
+<odoo>
+  <record id="course_summary_settings_view" model="ir.ui.view">
+    <field name="name">ensiasd.course.summary.settings</field>
+    <field name="model">res.config.settings</field>
+    <field name="arch" type="xml">
+      <form string="Configuration d'Ollama">
+        <sheet>
+          <group string="IA locale">
+            <field name="ensiasd_ollama_model"/>
+            <field name="ensiasd_ollama_endpoint"/>
+            <div class="o_form_label">Ollama fonctionne localement : aucune cle API n'est necessaire. Installez d'abord le modele choisi sur cet ordinateur.</div>
+          </group>
+        </sheet>
+        <footer>
+          <button string="Enregistrer" type="object" name="execute" class="btn-primary"/>
+          <button string="Annuler" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="course_summary_settings_action" model="ir.actions.act_window">
+    <field name="name">Configuration IA</field>
+    <field name="res_model">res.config.settings</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="view_id" ref="course_summary_settings_view"/>
+  </record>
+
+  <menuitem id="course_summary_settings_menu" name="Configuration" parent="course_summary_menu_root"
+            action="course_summary_settings_action" groups="base.group_system" sequence="90"/>
+</odoo>

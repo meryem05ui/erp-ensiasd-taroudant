@@ -1,0 +1,102 @@
+<odoo>
+  <record id="course_material_list" model="ir.ui.view">
+    <field name="name">ensiasd.course.material.list</field>
+    <field name="model">ensiasd.course.material</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="module_code"/>
+        <field name="teacher_id"/>
+        <field name="source_format"/>
+        <field name="summary_state" widget="badge"
+               decoration-success="summary_state == 'published'"
+               decoration-info="summary_state == 'generated'"
+               decoration-danger="summary_state == 'error'"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="course_material_search" model="ir.ui.view">
+    <field name="name">ensiasd.course.material.search</field>
+    <field name="model">ensiasd.course.material</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="module_code"/>
+        <field name="teacher_id"/>
+        <filter name="filter_published" string="Publies" domain="[('summary_state', '=', 'published')]"/>
+        <filter name="filter_to_review" string="A valider" domain="[('summary_state', '=', 'generated')]"/>
+        <filter name="filter_error" string="En erreur" domain="[('summary_state', '=', 'error')]"/>
+        <group>
+          <filter name="group_module" string="Module" context="{'group_by': 'module_code'}"/>
+          <filter name="group_state" string="Statut" context="{'group_by': 'summary_state'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="course_material_form" model="ir.ui.view">
+    <field name="name">ensiasd.course.material.form</field>
+    <field name="model">ensiasd.course.material</field>
+    <field name="arch" type="xml">
+      <form string="Resume de cours">
+        <header>
+          <button name="action_generate_summary" type="object" string="Generer le resume IA" class="btn-primary"
+                  groups="ensiasd_course_summary.group_ensiasd_teacher"
+                  invisible="not attachment or summary_state == 'published'"/>
+          <button name="action_publish" type="object" string="Valider et publier" class="btn-success"
+                  groups="ensiasd_course_summary.group_ensiasd_teacher"
+                  invisible="summary_state not in ('generated', 'draft') or not summary"/>
+          <button name="action_unpublish" type="object" string="Retirer de la publication"
+                  groups="ensiasd_course_summary.group_ensiasd_teacher"
+                  invisible="summary_state != 'published'"/>
+          <field name="summary_state" widget="statusbar" statusbar_visible="draft,generated,published"/>
+        </header>
+        <sheet>
+          <group>
+            <group>
+              <field name="name"/>
+              <field name="module_code"/>
+              <field name="teacher_id"/>
+              <field name="attachment" filename="attachment_name"/>
+              <field name="attachment_name" invisible="1"/>
+              <field name="source_format"/>
+            </group>
+            <group>
+              <field name="generated_date"/>
+              <field name="ai_model"/>
+              <field name="generation_seconds"/>
+              <field name="source_truncated" invisible="not source_truncated"/>
+              <field name="validated_by" invisible="not validated_by"/>
+              <field name="validated_date" invisible="not validated_by"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Resume IA">
+              <field name="summary" nolabel="1" readonly="summary_state == 'published'"
+                     placeholder="Le resume apparaitra ici apres generation. Le professeur peut le corriger avant de le publier."/>
+              <field name="summary_error" nolabel="1" readonly="1" invisible="summary_state != 'error'"/>
+            </page>
+            <page string="Formats et confidentialite">
+              <p>Formats : PDF texte, DOCX, PPTX, ODT, XLSX, CSV, TXT, Markdown, HTML, XML et images.</p>
+              <p>Le texte est envoye au modele Ollama configure, qui tourne sur la machine locale.
+                 Seuls les resumes publies sont visibles par les etudiants.</p>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="course_material_action" model="ir.actions.act_window">
+    <field name="name">Resumes de cours</field>
+    <field name="res_model">ensiasd.course.material</field>
+    <field name="view_mode">list,form</field>
+    <field name="search_view_id" ref="course_material_search"/>
+  </record>
+
+  <menuitem id="course_summary_menu_root" name="Resume IA" sequence="10"/>
+  <menuitem id="course_summary_menu" name="Supports de cours" parent="course_summary_menu_root"
+            action="course_material_action" sequence="10"/>
+</odoo>
