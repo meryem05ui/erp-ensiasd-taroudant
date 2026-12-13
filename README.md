@@ -12,4 +12,4 @@ Projet de fin de module ERP : remplacement des fichiers Excel de scolarité de l
 2. `pip install pypdf`
 3. Installer Ollama et un modèle : `ollama pull gemma3:1b`
 4. Redémarrer Odoo, mettre à jour la liste des applications, installer le module.
-5. 
+   
