@@ -35,7 +35,7 @@ Un etudiant doit etre un utilisateur interne pour voir le menu (en production, o
 ## Methode de resume
 
 Extraction du texte en local (pypdf, lecture XML des DOCX/PPTX/ODT/XLSX), nettoyage des espaces, decoupage en
-blocs de 12 000 caracteres, resume de chaque bloc, puis fusion des resumes partiels. Les images sont envoyees
+blocs de 6 000 caracteres, resume de chaque bloc (8 a 12 puces), puis fusion des resumes partiels. Le contexte demande a Ollama est de 8192 tokens (le defaut, 4096, coupait les reponses). Les images sont envoyees
 directement a un modele multimodal. Temperature 0,2 et consigne « n'inventez rien » pour limiter les hallucinations.
 Le formulaire enregistre le modele utilise, la date et la duree de generation (utile pour l'evaluation).
 
@@ -44,6 +44,7 @@ Le formulaire enregistre le modele utilise, la date et la duree de generation (u
 - Le texte source est limite a 60 000 caracteres (le formulaire indique « Texte source tronque »).
 - Les PDF scannes (images) ne contiennent pas de texte : un OCR serait necessaire.
 - Les formules et schemas peuvent etre mal restitues ; la qualite depend du modele et du francais du support.
+- Mesure (Intel i5-8365U, 16 Go de RAM, sans GPU, `gemma3:1b`) : environ 40 tokens/s en lecture et 10 a 12 tokens/s en ecriture, soit environ 1 minute par bloc de 6 000 caracteres. Lancez une seule generation a la fois : Ollama traite les demandes une par une.
 - La generation est synchrone : sur un petit PC, un cours long peut depasser le delai d'Odoo (`limit_time_real`).
 - Un resume IA peut contenir des erreurs : d'ou la validation obligatoire par le professeur.
 - Les etudiants voient tous les supports publies, pas seulement ceux de leur filiere (amelioration possible : regle par filiere).

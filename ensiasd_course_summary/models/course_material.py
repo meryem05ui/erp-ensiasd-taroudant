@@ -22,8 +22,10 @@ OFFICE_FORMATS = {'.docx', '.pptx', '.odt', '.xlsx'}
 IMAGE_FORMATS = {'.png', '.jpg', '.jpeg', '.webp', '.gif'}
 
 MAX_SOURCE_CHARS = 60000   # au-dela, le texte est tronque (signale dans le formulaire)
-CHUNK_SIZE = 12000         # taille d'un bloc envoye a l'IA
-OLLAMA_TIMEOUT = 300       # secondes
+CHUNK_SIZE = 6000          # taille d'un bloc (~1 800 tokens) : laisse de la place a la reponse dans le contexte
+NUM_CTX = 8192             # contexte demande a Ollama (son defaut, 4096, tronquait les reponses)
+MAX_NEW_TOKENS = 900       # plafond de longueur d'une reponse
+OLLAMA_TIMEOUT = 900       # secondes (attente dans la file d'Ollama comprise)
 
 SYSTEM_PROMPT = (
     "Vous etes un assistant pedagogique. Repondez UNIQUEMENT en francais. "
@@ -33,11 +35,12 @@ SYSTEM_PROMPT = (
     "puces avec \"- \", une idee par ligne. "
     "Pas d'introduction, pas de conclusion, aucun commentaire sur votre propre travail."
 )
-CHUNK_PROMPT = ("Resumez en francais l'extrait de cours suivant, sans introduction ni commentaire :\n\n%s")
+CHUNK_PROMPT = ("Resumez en francais l'extrait de cours suivant en 8 a 12 puces maximum, "
+                "sans introduction ni commentaire :\n\n%s")
 MERGE_PROMPT = (
     "Voici des resumes partiels d'un meme cours. Fusionnez-les en UN SEUL resume final, en francais, "
     "sans repetition, sans introduction, sans commentaire et sans liste de modifications. "
-    "Gardez le format : titres en MAJUSCULES, puces avec \"- \", une idee par ligne.\n\n%s"
+    "Maximum 20 puces. Gardez le format : titres en MAJUSCULES, puces avec \"- \", une idee par ligne.\n\n%s"
 )
 
 
@@ -174,7 +177,7 @@ class CourseMaterial(models.Model):
             'model': model,
             'messages': [{'role': 'system', 'content': instruction}, message],
             'stream': False,
-            'options': {'temperature': 0.2},
+            'options': {'temperature': 0.2, 'num_ctx': NUM_CTX, 'num_predict': MAX_NEW_TOKENS},
         }).encode('utf-8')
         request = urllib.request.Request(endpoint, data=body, method='POST',
                                          headers={'Content-Type': 'application/json'})

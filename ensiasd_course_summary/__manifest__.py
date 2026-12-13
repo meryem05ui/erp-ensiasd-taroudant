@@ -1,6 +1,6 @@
 {
     'name': 'ENSIASD - Resume de cours par IA',
-    'version': '20.0.5.1.0',
+    'version': '20.0.5.2.0',
     'summary': 'Le professeur depose un support, genere un resume par IA locale (Ollama), le valide puis le publie aux etudiants',
     'category': 'Education',
     'depends': ['base', 'mail'],
